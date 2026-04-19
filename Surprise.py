@@ -1,76 +1,67 @@
-import tkinter as tk
-from tkinter import messagebox
+import streamlit as st
 
-# Create main window
-root = tk.Tk()
-root.title("I'm Sorry ❤️")
-root.geometry("420x350")
+st.set_page_config(page_title="I'm Sorry ❤️", page_icon="❤️")
 
-# Step 1: Apology screen
-def show_apology():
-    for widget in root.winfo_children():
-        widget.destroy()
+if "step" not in st.session_state:
+    st.session_state.step = "apology"
+if "no_count" not in st.session_state:
+    st.session_state.no_count = 0
+if "no_msg" not in st.session_state:
+    st.session_state.no_msg = ""
 
-    label = tk.Label(
-        root,
-        text="I messed up. I know it.\nEven my WiFi feels disconnected without you. 📶💔\n\nWill you forgive me? ❤️",
-        font=("Arial", 13),
-        justify="center"
-    )
-    label.pack(pady=20)
-
-    yes_btn = tk.Button(root, text="Yes 😊", width=15, command=show_trip_options)
-    yes_btn.pack(pady=10)
-
-    no_btn = tk.Button(root, text="Not yet 😔", width=15, command=not_yet)
-    no_btn.pack(pady=10)
-
-no_count = 0
 no_messages = [
     ("Still no? 😢", "Okay okay... but my heart is crying right now 😭"),
     ("Really?? 😱", "Even my inner soul thinks you should forgive me.\nAnd it judges everyone."),
-    ("Come onnnn 🥺", "I googled 'how to be better '\nand got 4,20,000 results. I read all of them. 📚"),
-    ("PLEASE 😩", "I tried to stay mad at myself\nbut even I felt bad for me. 😔"),
+    ("Come onnnn 🥺", "I googled 'how to be better' and got 4,20,000 results. I read all of them. 📚"),
+    ("PLEASE 😩", "I tried to stay mad at myself but even I felt bad for me. 😔"),
     ("Last chance... 😏", "Fine. I'm going on the trip alone.\nTo a place with no good food or views.\nTo suffer. For you. 🌵"),
     ("Okay you win 🏳️", "I give up trying to be funny.\nJust know I'm really truly sorry. ❤️\n...now please click Yes 👉"),
 ]
 
-def not_yet():
-    global no_count
-    title, msg = no_messages[min(no_count, len(no_messages) - 1)]
-    messagebox.showinfo(title, msg)
-    no_count += 1
-
-# Step 2: Trip selection
-def show_trip_options():
-    for widget in root.winfo_children():
-        widget.destroy()
-
-    label = tk.Label(
-        root,
-        text="Let me make it up to you 💕\nPick our trip:",
-        font=("Arial", 14),
-        justify="center"
+# --- Apology Screen ---
+if st.session_state.step == "apology":
+    st.markdown("<h2 style='text-align:center'>I'm Sorry ❤️</h2>", unsafe_allow_html=True)
+    st.markdown(
+        "<p style='text-align:center; font-size:18px'>I messed up. I know it.<br>"
+        "Even my WiFi feels disconnected without you. 📶💔<br><br>"
+        "Will you forgive me? ❤️</p>",
+        unsafe_allow_html=True,
     )
-    label.pack(pady=15)
 
-    tk.Button(root, text="Mount Abu 🏞️", width=25,
-              command=lambda: confirm_trip("Mount Abu")).pack(pady=5)
+    if st.session_state.no_msg:
+        st.info(st.session_state.no_msg)
 
-    tk.Button(root, text="Mussoorie 🌄", width=25,
-              command=lambda: confirm_trip("Mussoorie")).pack(pady=5)
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("Yes 😊", use_container_width=True):
+            st.session_state.step = "trip"
+            st.session_state.no_msg = ""
+            st.rerun()
+    with col2:
+        if st.button("Not yet 😔", use_container_width=True):
+            idx = min(st.session_state.no_count, len(no_messages) - 1)
+            title, msg = no_messages[idx]
+            st.session_state.no_msg = f"**{title}**\n\n{msg}"
+            st.session_state.no_count += 1
+            st.rerun()
 
-    tk.Button(root, text="Goa 🏖️", width=25,
-              command=lambda: confirm_trip("Goa")).pack(pady=5)
+# --- Trip Selection Screen ---
+elif st.session_state.step == "trip":
+    st.markdown("<h2 style='text-align:center'>Let me make it up to you 💕</h2>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align:center; font-size:18px'>Pick our trip:</p>", unsafe_allow_html=True)
 
-    tk.Button(root, text="Diu & Daman 🌊", width=25,
-              command=lambda: confirm_trip("Diu & Daman")).pack(pady=5)
+    trips = ["Mount Abu 🏞️", "Mussoorie 🌄", "Goa 🏖️", "Diu & Daman 🌊"]
+    for trip in trips:
+        if st.button(trip, use_container_width=True):
+            st.session_state.step = "confirmed"
+            st.session_state.chosen_trip = trip
+            st.rerun()
 
-
-# Step 3: Confirmation
-def confirm_trip(choice):
-    messagebox.showinfo("Yay ❤️", f"Trip to {choice} it is! I love you ❤️")
-
-# Run app
-show_apology()
-root.mainloop()
+# --- Confirmation Screen ---
+elif st.session_state.step == "confirmed":
+    trip = st.session_state.chosen_trip
+    st.markdown(
+        f"<h2 style='text-align:center'>Yay ❤️</h2>"
+        f"<p style='text-align:center; font-size:20px'>Trip to <b>{trip}</b> it is!<br>I love you ❤️</p>",
+        unsafe_allow_html=True,
+    )
